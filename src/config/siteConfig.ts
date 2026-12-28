@@ -81,6 +81,23 @@ export const siteConfig: SiteConfig = {
   // ---------------------------------------------------------------------------
 
   businessName: 'Example Plumbing Co.', // (A1)
+
+  // Trading details the law says a business website must show. They appear in
+  // the footer and the privacy notice. The address and, for a limited company,
+  // the company number come from the privacy section further down.
+  //
+  // 'limited-company', 'sole-trader' or 'partnership'. For a partnership, ask
+  // Saul first: he has not supplied a legal sentence for them yet.
+  businessType: 'limited-company',
+  // Limited companies: the full name exactly as shown at Companies House. It
+  // can be the same as businessName. Otherwise leave ''.
+  registeredName: 'Example Plumbing Co. Ltd',
+  // Limited companies: 'England and Wales', 'Scotland' or 'Northern Ireland',
+  // as shown at Companies House. Otherwise leave ''.
+  placeOfRegistration: 'England and Wales',
+  // Sole traders: the owner's own full name. Otherwise leave ''.
+  proprietorName: '',
+
   summary: 'Reliable plumbing across the Example area', // (A2) one short line
   trade: 'Plumber',
   schemaType: 'Plumber', // the closest type listed at schema.org/LocalBusiness
@@ -151,6 +168,10 @@ export const siteConfig: SiteConfig = {
   // Only used when features.map is true. Nothing is loaded from the provider
   // until the visitor chooses "Show map".
   map: {
+    // Saul has approved the wording for OpenStreetMap only. Switching to Google
+    // Maps needs him to check it again, because the notice must then name Google
+    // LLC and cover the transfer to the US. The build refuses any other provider
+    // on a real client site.
     provider: 'OpenStreetMap',
     embedUrl:
       'https://www.openstreetmap.org/export/embed.html?bbox=-1.42%2C50.89%2C-1.38%2C50.92&layer=mapnik',
@@ -384,23 +405,30 @@ export const siteConfig: SiteConfig = {
   // ---------------------------------------------------------------------------
 
   privacy: {
-    legalName: 'Example Plumbing Co.',
-    companyNumber: '', // leave '' if the client is not a limited company
+    legalName: 'Example Plumbing Co. Ltd',
+    // Limited companies only, otherwise leave ''. Shown in the footer too.
+    companyNumber: '00000000',
+    // Always shown in the footer and the privacy notice, because the law says it
+    // must be easy to find. Limited companies: the registered office. Everyone
+    // else: the business address. This does not change showAddress above.
     address: '1 Example Street, Exampleton, Hampshire, SO00 0XX',
     icoNumber: '', // leave '' if there isn't one
     contactEmail: 'hello@example.co.uk',
     // Change the version whenever the notice changes, and set the server secret
     // PRIVACY_NOTICE_VERSION to exactly the same value, or the form will refuse
     // every enquiry. The notice wording follows siteMode and contactMode.
-    version: 'demo-1',
+    version: 'demo-2',
     lastUpdated: '28 December 2026',
     retentionMonths: 12,
-    // Jack and Saul confirm these for each client. The build refuses square
-    // brackets on a real client site.
+    // Named in the privacy notice. Saul has approved these names, so ask him
+    // before changing them. The build refuses square brackets on a real client site.
     providers: {
-      websiteHost: '[website host: to be confirmed]',
+      websiteHosting: 'Mise-OS Limited (Kindsite)',
+      // The platform underneath, once known: 'Cloudflare Pages' or 'Lovable'.
+      // Leave '' if not known.
+      hostingPlatform: '',
       // The service that sends enquiry emails. Not used in 'direct-only' mode.
-      emailDelivery: '[email delivery provider: to be confirmed]',
+      emailDelivery: 'Resend',
     },
   },
 

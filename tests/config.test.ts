@@ -49,10 +49,13 @@ describe('siteConfig checks', () => {
     const problems = problemsAfter((c) => {
       c.isDemo = false
       c.businessName = 'Example Plumbing Co.'
-      c.privacy.providers.websiteHost = '[to be confirmed]'
+      c.privacy.providers.websiteHosting = '[to be confirmed]'
     })
     expect(problems).toContain('demo text "Example Plumbing"')
     expect(problems).toContain('placeholders')
+  })
+  it('refuses a demo privacy notice version on a live site', () => {
+    expect(problemsAfter((c) => { c.isDemo = false; c.privacy.version = 'demo-9' })).toContain('still "demo-9"')
   })
   it('measures contrast and formats times', () => {
     expect(contrastRatio('#000000', '#ffffff')).toBeCloseTo(21, 5)
