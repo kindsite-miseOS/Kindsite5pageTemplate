@@ -1,0 +1,25 @@
+{
+  // One project on purpose, so a plain `npx tsc --noEmit` checks everything.
+  // The Edge Function entry point runs on Deno and is checked with `deno check`.
+  "compilerOptions": {
+    "target": "es2023",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "types": ["vite/client", "node"],
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "erasableSyntaxOnly": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedIndexedAccess": true
+  },
+  "include": ["src", "build", "tests", "vite.config.ts", "supabase/functions", "functions"],
+  "exclude": ["supabase/functions/submit-enquiry/index.ts"]
+}
