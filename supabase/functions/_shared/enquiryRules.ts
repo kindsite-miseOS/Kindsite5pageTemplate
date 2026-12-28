@@ -11,6 +11,9 @@ export const TICKBOX_WORDING = 'I have read our privacy notice.'
 export const TICKBOX_ERROR =
   "Please tick the box to confirm you've read our privacy notice."
 
+/** The form's Turnstile action. The server refuses tokens issued for any other. */
+export const TURNSTILE_ACTION = 'enquiry'
+
 /** Must match the length checks in the database migration. */
 export const FIELD_LIMITS = {
   name: 100,

@@ -14,6 +14,7 @@ import {
   cleanEnquiry,
   type EnquiryValues,
   TICKBOX_WORDING,
+  TURNSTILE_ACTION,
   validateEnquiry,
 } from './enquiryRules.ts'
 
@@ -67,6 +68,7 @@ export const NETWORK_TIMEOUT_MS = 8_000
 const MESSAGES = {
   generic: 'Sorry, something went wrong and your enquiry was not sent. Please try again, or call us instead.',
   tooMany: 'You have sent several enquiries in a short time. Please wait a few minutes and try again.',
+  tooLarge: 'Your enquiry is too long to send. Please shorten your message and try again.',
   spamCheck: 'The spam check did not pass. Please complete it again.',
   versionMismatch:
     'Our privacy notice has been updated. Please refresh this page, read the notice and send your enquiry again.',
@@ -113,8 +115,10 @@ export async function handleEnquiry(request: Request, options: HandlerOptions): 
     return reply(503, { error: MESSAGES.generic })
   }
 
-  const body = await readJsonObject(request)
-  if (!body) return reply(400, { error: MESSAGES.generic })
+  const read = await readJsonObject(request)
+  if (read === 'too large') return reply(413, { error: MESSAGES.tooLarge })
+  if (read === 'invalid') return reply(400, { error: MESSAGES.generic })
+  const { body } = read
 
   // Honeypot: people never see this field. Look successful, do nothing.
   if (typeof body.extraDetails === 'string' && body.extraDetails.trim() !== '') {
@@ -173,19 +177,52 @@ export async function handleEnquiry(request: Request, options: HandlerOptions): 
   }
 }
 
-async function readJsonObject(request: Request): Promise<Record<string, unknown> | null> {
-  if (!request.headers.get('Content-Type')?.toLowerCase().startsWith('application/json')) return null
-  if (Number(request.headers.get('Content-Length') ?? 0) > MAX_BODY_BYTES) return null
+type ReadResult = { body: Record<string, unknown> } | 'invalid' | 'too large'
+
+async function readJsonObject(request: Request): Promise<ReadResult> {
+  if (!request.headers.get('Content-Type')?.toLowerCase().startsWith('application/json')) return 'invalid'
+  if (Number(request.headers.get('Content-Length') ?? 0) > MAX_BODY_BYTES) return 'too large'
+  if (!request.body) return 'invalid'
   try {
-    const text = await request.text()
-    if (text.length > MAX_BODY_BYTES) return null
-    const parsed: unknown = JSON.parse(text)
+    const bytes = await readUpTo(request.body, MAX_BODY_BYTES)
+    if (!bytes) return 'too large'
+    const parsed: unknown = JSON.parse(new TextDecoder().decode(bytes))
     return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)
-      ? (parsed as Record<string, unknown>)
-      : null
+      ? { body: parsed as Record<string, unknown> }
+      : 'invalid'
   } catch {
-    return null
+    return 'invalid'
   }
+}
+
+/**
+ * Reads the stream piece by piece and gives up, returning null, as soon as it
+ * goes over the limit. Content-Length can be missing or wrong, so this is the
+ * check that stops a huge request being held in memory.
+ */
+async function readUpTo(stream: ReadableStream<Uint8Array>, limit: number): Promise<Uint8Array | null> {
+  const reader = stream.getReader()
+  const chunks: Uint8Array[] = []
+  let total = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    total += value.byteLength
+    if (total > limit) {
+      // Not awaited: the reply should not wait for the sender to stop.
+      reader.cancel().catch(() => {})
+      return null
+    }
+    chunks.push(value)
+  }
+
+  const bytes = new Uint8Array(total)
+  let offset = 0
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+  return bytes
 }
 
 /**
@@ -210,11 +247,41 @@ async function turnstilePasses(token: string, ip: string | null, options: Handle
     body: form,
     signal: AbortSignal.timeout(NETWORK_TIMEOUT_MS),
   })
-  const result = (await response.json()) as { success?: unknown; 'error-codes'?: unknown }
-  if (result.success === true) return true
-  const codes = Array.isArray(result['error-codes']) ? result['error-codes'].join(', ') : 'none given'
-  options.log(`enquiry: Turnstile rejected a submission (${codes})`)
+  const result = (await response.json()) as SiteverifyResult
+  const reason = turnstileFailure(result, options.allowedOrigins)
+  if (!reason) return true
+  options.log(`enquiry: Turnstile rejected a submission (${reason})`)
   return false
+}
+
+interface SiteverifyResult {
+  success?: unknown
+  hostname?: unknown
+  action?: unknown
+  'error-codes'?: unknown
+}
+
+/**
+ * Why a Turnstile result is not good enough, or null if it is. A token must
+ * have been issued on this client's own site, by the enquiry form, so tokens
+ * from another site or widget action are refused. There is no exception for
+ * local development: list the local origin in ALLOWED_ORIGINS instead.
+ */
+function turnstileFailure(result: SiteverifyResult, allowedOrigins: string[]): string | null {
+  if (result.success !== true) {
+    return Array.isArray(result['error-codes']) ? result['error-codes'].join(', ') : 'none given'
+  }
+  if (result.action !== TURNSTILE_ACTION) return 'action mismatch'
+
+  // Cloudflare returns a hostname with no port, so ports are left out here. The
+  // Origin check at the start of the request has already compared them.
+  const allowedHostnames = allowedOrigins
+    .filter((origin) => URL.canParse(origin))
+    .map((origin) => new URL(origin).hostname)
+  if (typeof result.hostname !== 'string' || !allowedHostnames.includes(result.hostname.toLowerCase())) {
+    return 'hostname mismatch'
+  }
+  return null
 }
 
 /** A short code only: database error text can quote the row, so it is never logged. */
