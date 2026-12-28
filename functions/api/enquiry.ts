@@ -32,8 +32,8 @@ const REQUIRED = [
 
 /**
  * Best effort only. Each running copy of the Worker counts separately and
- * forgets everything when it stops. Add a Cloudflare rate limiting rule for a
- * firm limit (see the README). Held in memory, never written anywhere.
+ * forgets everything when it stops. A Cloudflare WAF rate limiting rule is
+ * mandatory for every client using this endpoint (see SPINUP-CHECKLIST.md). Held in memory, never written anywhere.
  */
 export function createMemoryLimiter(now: () => number = Date.now): RateLimiter {
   const attempts = new Map<string, { count: number; resetsAt: number }>()
