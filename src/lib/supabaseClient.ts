@@ -1,13 +1,12 @@
 /**
  * The only place a Supabase client is made. The library is downloaded on first
- * use, and only when the database is switched on and set up. Static sites never
- * load it. Only the lazy-loaded /admin code calls this.
+ * use, and only when the database is switched on and set up. Static builds do
+ * not contain this file at all. Only the lazy-loaded /admin code calls this.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { isDatabaseMode } from '../config/siteMode.ts'
 import { supabaseSettings } from './env.ts'
 
-export const isSupabaseConfigured = Boolean(isDatabaseMode && supabaseSettings.url && supabaseSettings.anonKey)
+export const isSupabaseConfigured = Boolean(supabaseSettings.url && supabaseSettings.anonKey)
 
 let client: Promise<SupabaseClient> | null = null
 

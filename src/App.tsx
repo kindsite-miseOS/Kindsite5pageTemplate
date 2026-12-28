@@ -2,7 +2,6 @@ import { lazy, type ReactNode, Suspense, useLayoutEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router'
 import { PublicLayout } from './components/PublicLayout.tsx'
 import { siteConfig } from './config/siteConfig.ts'
-import { showsAdmin } from './config/siteMode.ts'
 import type { SitePage } from './config/types.ts'
 import { applyHead } from './lib/seo.ts'
 import { AboutPage } from './pages/AboutPage.tsx'
@@ -13,8 +12,9 @@ import { NotFoundPage } from './pages/NotFoundPage.tsx'
 import { PrivacyPage } from './pages/PrivacyPage.tsx'
 import { ServicesPage } from './pages/ServicesPage.tsx'
 
-// Loaded only at /admin, so public pages never download the admin code.
-const AdminPage = lazy(() => import('./admin/AdminPage.tsx'))
+// Downloaded only at /admin. __DATABASE_MODE__ is fixed at build time, so static
+// builds drop this import and contain no admin or Supabase code at all.
+const AdminPage = __DATABASE_MODE__ ? lazy(() => import('./admin/AdminPage.tsx')) : null
 
 function renderPage(page: SitePage): ReactNode {
   switch (page.key) {
@@ -45,7 +45,7 @@ export function App() {
         <Route path="*" element={<NotFoundPage />} />
       </Route>
       {/* With no database there is no /admin, so it falls through to the 404 page. */}
-      {showsAdmin && (
+      {AdminPage && (
         <Route
           path="/admin"
           element={
