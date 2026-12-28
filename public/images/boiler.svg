@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <rect width="1200" height="900" fill="#e4e9e6"/>
+  <rect x="400" y="90" width="400" height="430" rx="22" fill="#fff"/><rect x="400" y="410" width="400" height="110" fill="#8fb0b3"/><circle cx="600" cy="465" r="34" fill="#0a2f3a"/><rect x="560" y="0" width="80" height="90" fill="#8fb0b3"/>
+  <path d="M470 520V800H1200" fill="none" stroke="#c4683a" stroke-width="30" stroke-linejoin="round"/>
+  <path d="M470 520V800H1200" fill="none" stroke="#dd8f63" stroke-width="6" stroke-linejoin="round" transform="translate(-7 -7)"/>
+  <path d="M560 520V640H1200" fill="none" stroke="#c4683a" stroke-width="30" stroke-linejoin="round"/>
+  <path d="M560 520V640H1200" fill="none" stroke="#dd8f63" stroke-width="6" stroke-linejoin="round" transform="translate(-7 -7)"/>
+  <path d="M650 520V560H1200" fill="none" stroke="#c4683a" stroke-width="30" stroke-linejoin="round"/>
+  <path d="M650 520V560H1200" fill="none" stroke="#dd8f63" stroke-width="6" stroke-linejoin="round" transform="translate(-7 -7)"/>
+  <path d="M735 520V720H1200" fill="none" stroke="#c4683a" stroke-width="30" stroke-linejoin="round"/>
+  <path d="M735 520V720H1200" fill="none" stroke="#dd8f63" stroke-width="6" stroke-linejoin="round" transform="translate(-7 -7)"/>
+  <text x="60" y="808" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="52" font-weight="700" fill="#0a2f3a">Example photo</text>
+  <text x="60" y="856" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="32" fill="#0a2f3a">New boiler and pipework</text>
+</svg>

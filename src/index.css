@@ -1,0 +1,259 @@
+@import 'tailwindcss';
+
+/*
+ * Brand colours arrive as --brand-* variables from siteConfig.ts (see
+ * lib/theme.ts). The style preset, set as data-style on <html>, changes type,
+ * corners, spacing and where the colours are used. Fonts are the visitor's own
+ * system fonts: nothing is downloaded from a font service.
+ */
+@theme inline {
+  --color-primary: var(--brand-primary);
+  --color-secondary: var(--brand-secondary);
+  --color-accent: var(--brand-accent);
+  --color-canvas: var(--brand-background);
+  --color-surface: var(--brand-surface);
+  --color-ink: var(--brand-text);
+  --color-muted: var(--brand-muted);
+  --color-on-primary: var(--brand-button-text);
+  --color-line: color-mix(in srgb, var(--brand-text) 16%, transparent);
+  --color-danger: #b3261e;
+  --radius-card: var(--style-radius-card);
+  --radius-control: var(--style-radius-control);
+}
+
+:root {
+  --sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+
+  /* clean-modern is the base; the other presets override it. */
+  --style-heading-font: var(--sans);
+  --style-heading-weight: 700;
+  --style-heading-tracking: -0.022em;
+  --style-heading-leading: 1.1;
+  --style-h1: clamp(2.25rem, 1.6rem + 2.9vw, 3.75rem);
+  --style-h2: clamp(1.625rem, 1.35rem + 1.2vw, 2.25rem);
+  --style-h3: 1.1875rem;
+  --style-radius-card: 12px;
+  --style-radius-control: 8px;
+  --style-section: clamp(3.5rem, 2.5rem + 4vw, 6rem);
+  --style-hero-bg: var(--brand-background);
+  --style-hero-text: var(--brand-text);
+  --style-hero-muted: var(--brand-muted);
+  --style-hero-button-bg: var(--brand-primary);
+  --style-hero-button-text: var(--brand-button-text);
+  --style-band-bg: var(--brand-primary);
+  --style-alt-bg: var(--brand-surface);
+  --style-rule: 1px;
+}
+
+:root[data-style='warm-traditional'] {
+  --style-heading-font: var(--serif);
+  --style-heading-weight: 600;
+  --style-heading-tracking: -0.008em;
+  --style-heading-leading: 1.18;
+  --style-h1: clamp(2.125rem, 1.6rem + 2.4vw, 3.375rem);
+  --style-h2: clamp(1.625rem, 1.4rem + 1vw, 2.125rem);
+  --style-h3: 1.25rem;
+  --style-radius-card: 3px;
+  --style-radius-control: 3px;
+  --style-section: clamp(3.75rem, 2.75rem + 4.4vw, 6.75rem);
+  --style-hero-bg: var(--brand-surface);
+  --style-band-bg: var(--brand-secondary);
+  --style-alt-bg: var(--brand-surface);
+}
+
+:root[data-style='bold-direct'] {
+  --style-heading-weight: 850;
+  --style-heading-tracking: -0.035em;
+  --style-heading-leading: 1;
+  --style-h1: clamp(2.625rem, 1.7rem + 4.4vw, 5rem);
+  --style-h2: clamp(1.875rem, 1.45rem + 1.9vw, 3rem);
+  --style-h3: 1.3125rem;
+  --style-radius-card: 0px;
+  --style-radius-control: 0px;
+  --style-section: clamp(3rem, 2.25rem + 3.4vw, 5rem);
+  --style-hero-bg: var(--brand-primary);
+  --style-hero-text: var(--brand-button-text);
+  --style-hero-muted: var(--brand-button-text);
+  --style-hero-button-bg: var(--brand-background);
+  --style-hero-button-text: var(--brand-primary);
+  --style-band-bg: var(--brand-secondary);
+  --style-rule: 3px;
+}
+
+@layer base {
+  html {
+    background: var(--brand-background);
+    color: var(--brand-text);
+    font-family: var(--sans);
+    -webkit-text-size-adjust: 100%;
+    /* Keeps focused items clear of the sticky demo banner and call bar. */
+    scroll-padding-block: 5rem 6rem;
+  }
+
+  body {
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--style-heading-font);
+    font-weight: var(--style-heading-weight);
+    letter-spacing: var(--style-heading-tracking);
+    line-height: var(--style-heading-leading);
+    text-wrap: balance;
+  }
+  h1 {
+    font-size: var(--style-h1);
+  }
+  h2 {
+    font-size: var(--style-h2);
+  }
+  h3 {
+    font-size: var(--style-h3);
+    letter-spacing: -0.005em;
+    line-height: 1.3;
+  }
+
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+  main:focus {
+    outline: none;
+  }
+
+  button,
+  select,
+  [type='checkbox'] {
+    cursor: pointer;
+  }
+  :disabled {
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 74rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+  }
+  .section {
+    padding-block: var(--style-section);
+  }
+  .section-alt {
+    background: var(--style-alt-bg);
+  }
+  .hero {
+    background: var(--style-hero-bg);
+    color: var(--style-hero-text);
+    --button-bg: var(--style-hero-button-bg);
+    --button-text: var(--style-hero-button-text);
+  }
+  .hero-muted {
+    color: var(--style-hero-muted);
+  }
+  /* A full-width strip of brand colour, with its buttons reversed out. */
+  .band {
+    background: var(--style-band-bg);
+    color: var(--brand-button-text);
+    --button-bg: var(--brand-background);
+    --button-text: var(--brand-primary);
+  }
+  .rule-top {
+    border-top: var(--style-rule) solid var(--color-line);
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    min-height: 3rem;
+    padding: 0.625rem 1.375rem;
+    border: 2px solid var(--button-bg, var(--brand-primary));
+    border-radius: var(--style-radius-control);
+    background: var(--button-bg, var(--brand-primary));
+    color: var(--button-text, var(--brand-button-text));
+    font-weight: 650;
+    line-height: 1.25;
+    text-align: center;
+    transition: opacity 120ms ease;
+  }
+  .button:hover {
+    opacity: 0.88;
+  }
+  .button:focus-visible {
+    outline-color: var(--button-bg, var(--brand-primary));
+  }
+  .button-outline {
+    border-color: currentColor;
+    background: transparent;
+    color: inherit;
+  }
+  .button-outline:focus-visible {
+    outline-color: currentColor;
+  }
+
+  .link {
+    color: var(--brand-primary);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .link:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .field {
+    display: block;
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid color-mix(in srgb, var(--brand-text) 58%, var(--brand-background));
+    border-radius: var(--style-radius-control);
+    background: var(--brand-background);
+    color: var(--brand-text);
+  }
+  .field[aria-invalid='true'] {
+    border-color: var(--color-danger);
+    box-shadow: inset 0 0 0 1px var(--color-danger);
+  }
+
+  .image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: var(--style-radius-card);
+    background: var(--brand-surface);
+  }
+
+  /* Spam trap: invisible, unfocusable and ignored by screen readers. */
+  .extra-details {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    visibility: hidden;
+  }
+}

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <rect width="1200" height="900" fill="#d8cfbf"/>
+  <path d="M0 120H1200" stroke="#cabfac" stroke-width="4"/>
+  <path d="M0 240H1200" stroke="#cabfac" stroke-width="4"/>
+  <path d="M0 360H1200" stroke="#cabfac" stroke-width="4"/>
+  <path d="M0 480H1200" stroke="#cabfac" stroke-width="4"/>
+  <path d="M0 600H1200" stroke="#cabfac" stroke-width="4"/>
+  <path d="M120 0V700" stroke="#cabfac" stroke-width="4"/>
+  <path d="M240 0V700" stroke="#cabfac" stroke-width="4"/>
+  <path d="M360 0V700" stroke="#cabfac" stroke-width="4"/>
+  <path d="M480 0V700" stroke="#cabfac" stroke-width="4"/>
+  <path d="M600 0V700" stroke="#cabfac" stroke-width="4"/>
+  <path d="M720 0V700" stroke="#cabfac" stroke-width="4"/>
+  <path d="M840 0V700" stroke="#cabfac" stroke-width="4"/>
+  <path d="M960 0V700" stroke="#cabfac" stroke-width="4"/>
+  <path d="M1080 0V700" stroke="#cabfac" stroke-width="4"/>
+  <path d="M160 440h880v90a130 130 0 0 1-130 130H290a130 130 0 0 1-130-130z" fill="#efe8da"/><rect x="130" y="414" width="940" height="42" rx="21" fill="#e2d8c5"/>
+  <path d="M250 414v-110h70" fill="none" stroke="#8c7f69" stroke-width="22"/>
+  <path d="M320 660v40M880 660v40" stroke="#8c7f69" stroke-width="34"/>
+  <rect x="0" y="700" width="1200" height="14" fill="#b3a68f"/>
+  <text x="60" y="808" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="52" font-weight="700" fill="#3b3226">Example photo</text>
+  <text x="60" y="856" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="32" fill="#3b3226">Before work started</text>
+</svg>
