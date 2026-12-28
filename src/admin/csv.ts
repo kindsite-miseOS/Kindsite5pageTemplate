@@ -1,11 +1,19 @@
 import { type Enquiry, STATUS_LABELS } from './enquiries.ts'
 
 /**
- * Makes one safe CSV cell. Spreadsheets treat cells starting with these
- * characters as formulas, so a single quote is added in front to stop that.
+ * Finds text a spreadsheet could run as a formula: one of = + - @, a tab or a
+ * carriage return, at the start or after any invisible characters or spaces.
+ * Some programs ignore characters such as U+200B, so they cannot be allowed to
+ * hide the symbol that follows. The classes are format, control and separator.
+ */
+const FORMULA_START = /^[\p{Cf}\p{Cc}\p{Z}\s]*[=+\-@\t\r]/u
+
+/**
+ * Makes one safe CSV cell. A single quote in front of the original text stops a
+ * spreadsheet treating it as a formula. Nothing else about the text changes.
  */
 export function csvCell(value: string): string {
-  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value
+  const safe = FORMULA_START.test(value) ? `'${value}` : value
   return `"${safe.replace(/"/g, '""')}"`
 }
 
