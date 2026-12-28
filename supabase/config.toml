@@ -1,0 +1,13 @@
+# Supabase CLI settings for one client's project.
+# Each client has their own project (London, eu-west-2). Never share one.
+project_id = "kindsite-client-site"
+
+[auth]
+# Public sign-up stays off. Kindsite creates the client's login by hand.
+# Do NOT switch off the Email provider itself: that would also block sign-in.
+enable_signup = false
+
+[functions.submit-enquiry]
+# Visitors have no account, so there is no JWT to check. The function protects
+# itself with an origin check, rate limits and Cloudflare Turnstile.
+verify_jwt = false
