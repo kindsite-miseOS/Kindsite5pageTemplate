@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <rect width="1200" height="900" fill="#0f4c5c"/>
+  <rect x="0" y="120" width="1200" height="46" fill="#d5e4e4"/>
+  <path d="M390 166h420v90a120 120 0 0 1-120 120H510a120 120 0 0 1-120-120z" fill="#8fb0b3"/>
+  <path d="M600 376v130h260V700H1200" fill="none" stroke="#c4683a" stroke-width="44" stroke-linejoin="round"/>
+  <path d="M600 376v130h260V700H1200" fill="none" stroke="#dd8f63" stroke-width="8" stroke-linejoin="round" transform="translate(-7 -7)"/>
+  <path d="M200 166v300H0" fill="none" stroke="#c4683a" stroke-width="44" stroke-linejoin="round"/>
+  <path d="M200 166v300H0" fill="none" stroke="#dd8f63" stroke-width="8" stroke-linejoin="round" transform="translate(-7 -7)"/>
+  <path d="M1010 166v250h190" fill="none" stroke="#c4683a" stroke-width="44" stroke-linejoin="round"/>
+  <path d="M1010 166v250h190" fill="none" stroke="#dd8f63" stroke-width="8" stroke-linejoin="round" transform="translate(-7 -7)"/>
+  <rect x="568" y="474" width="64" height="64" rx="8" fill="#9c4a22"/>
+  <rect x="828" y="474" width="64" height="64" rx="8" fill="#9c4a22"/>
+  <rect x="828" y="668" width="64" height="64" rx="8" fill="#9c4a22"/>
+  <rect x="168" y="434" width="64" height="64" rx="8" fill="#9c4a22"/>
+  <rect x="978" y="384" width="64" height="64" rx="8" fill="#9c4a22"/>
+  <text x="60" y="808" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="52" font-weight="700" fill="#fff">Example photo</text>
+  <text x="60" y="856" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="32" fill="#fff">Fitting pipework under a sink</text>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <rect width="1200" height="900" fill="#d5e4e4"/>
+  <path d="M500 250h500q40 0 40 40v320H460V290q0-40 40-40z" fill="#0f4c5c"/>
+  <path d="M460 330H350q-22 0-34 20l-66 120v140h210z" fill="#0f4c5c"/>
+  <path d="M430 366h-66l-52 98h118z" fill="#d5e4e4"/>
+  <circle cx="370" cy="616" r="62" fill="#0a2f3a"/><circle cx="370" cy="616" r="26" fill="#8fb0b3"/>
+  <circle cx="900" cy="616" r="62" fill="#0a2f3a"/><circle cx="900" cy="616" r="26" fill="#8fb0b3"/>
+  <path d="M600 430h300" stroke="#dd8f63" stroke-width="26"/>
+  <text x="60" y="808" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="52" font-weight="700" fill="#0a2f3a">Example photo</text>
+  <text x="60" y="856" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="32" fill="#0a2f3a">The team beside their van</text>
+</svg>

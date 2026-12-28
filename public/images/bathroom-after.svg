@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <rect width="1200" height="900" fill="#c9dcdc"/>
+  <path d="M0 120H1200" stroke="#dbe8e8" stroke-width="4"/>
+  <path d="M0 240H1200" stroke="#dbe8e8" stroke-width="4"/>
+  <path d="M0 360H1200" stroke="#dbe8e8" stroke-width="4"/>
+  <path d="M0 480H1200" stroke="#dbe8e8" stroke-width="4"/>
+  <path d="M0 600H1200" stroke="#dbe8e8" stroke-width="4"/>
+  <path d="M120 0V700" stroke="#dbe8e8" stroke-width="4"/>
+  <path d="M240 0V700" stroke="#dbe8e8" stroke-width="4"/>
+  <path d="M360 0V700" stroke="#dbe8e8" stroke-width="4"/>
+  <path d="M480 0V700" stroke="#dbe8e8" stroke-width="4"/>
+  <path d="M600 0V700" stroke="#dbe8e8" stroke-width="4"/>
+  <path d="M720 0V700" stroke="#dbe8e8" stroke-width="4"/>
+  <path d="M840 0V700" stroke="#dbe8e8" stroke-width="4"/>
+  <path d="M960 0V700" stroke="#dbe8e8" stroke-width="4"/>
+  <path d="M1080 0V700" stroke="#dbe8e8" stroke-width="4"/>
+  <rect x="560" y="90" width="520" height="610" fill="#eef5f5" opacity=".75"/>
+  <path d="M560 90V700" stroke="#0f4c5c" stroke-width="10"/>
+  <path d="M900 700V200h-120" fill="none" stroke="#0f4c5c" stroke-width="18"/><path d="M690 200h180l-20 26H710z" fill="#0f4c5c"/>
+  <path d="M120 420h300v50a90 90 0 0 1-90 90H210a90 90 0 0 1-90-90z" fill="#fff"/><path d="M270 420v-70h56" fill="none" stroke="#0f4c5c" stroke-width="18"/>
+  <rect x="0" y="700" width="1200" height="14" fill="#8fb0b3"/>
+  <text x="60" y="808" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="52" font-weight="700" fill="#0a2f3a">Example photo</text>
+  <text x="60" y="856" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="32" fill="#0a2f3a">Finished bathroom, walk-in shower</text>
+</svg>
