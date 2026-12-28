@@ -10,6 +10,8 @@ To start a client site, follow [SPINUP-CHECKLIST.md](SPINUP-CHECKLIST.md).
 >
 > 1. **Hack Sparrow's** security review
 > 2. **Saul Goodbread's** legal sign-off, including the privacy notice
+>
+> Then complete the [mandatory go-live checks](SPINUP-CHECKLIST.md#mandatory-go-live-checks). **Every real client repo must be private.**
 
 ## What a site includes
 
@@ -34,6 +36,22 @@ Two settings in `src/config/siteConfig.ts` decide how enquiries work. Change the
 
 `contactMode` is ignored in database mode. The mode checks live in `src/config/siteMode.ts`. The database files stay in every copy, so a static site can be switched to a database later.
 
+Static builds contain no admin code, Supabase library or Supabase settings. `npm run check:static-build` proves it by building every mode and searching the result. **Never set `VITE_SUPABASE_URL` or `VITE_SUPABASE_ANON_KEY` for a static client.** The build would leave them out, but they have no reason to be there.
+
+## Trading details
+
+UK businesses must show certain details on their website. Set `businessType` in `siteConfig.ts`, then the fields it needs. A live build stops if any are missing.
+
+| `businessType` | Also needs | Shown in the footer and `/privacy` |
+|---|---|---|
+| `limited-company` | `registeredName`, `placeOfRegistration`, `privacy.companyNumber`, `privacy.address` (the registered office) | Where it is registered, its company number and registered office |
+| `sole-trader` | `proprietorName`, `privacy.address` | Whose trading name it is. The footer also shows the address |
+| `partnership` | `privacy.address` | No legal sentence. The footer shows the business name and address |
+
+Every type also needs a business name and contact email. **Saul has not supplied a sentence for partnerships, so ask him before building a site for one.**
+
+`privacy.address` always appears in the footer, because the law says it must be easy to find. `showAddress` still decides whether the Contact page shows the trading address.
+
 ## Folder structure
 
 | Path | What it is |
@@ -41,6 +59,7 @@ Two settings in `src/config/siteConfig.ts` decide how enquiries work. Change the
 | `src/config/siteConfig.ts` | **The one file to edit per client** |
 | `src/config/validate.ts` | Build-time checks on that file |
 | `src/config/siteMode.ts` | What each mode switches on |
+| `src/lib/trading.ts` | The legal trading details line |
 | `src/pages/`, `src/components/` | The five page layouts and shared parts |
 | `src/admin/` | The `/admin` enquiry view, downloaded only at `/admin` |
 | `public/images/` | Logo, photos and the social sharing image |
@@ -64,14 +83,17 @@ npm run dev        # start the site
 npm run build      # typecheck, then build into dist/
 npm run typecheck  # the same as npx tsc --noEmit
 npm run lint
-npm test
+npm test           # includes the static build check
+npm run check:static-build
 ```
 
 The site runs with no environment variables. The form then says it is not available, which is expected.
 
-To try the form, put the variables below in `.env.local`, which is never committed, and use [Cloudflare's test keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/). The test keys always give the same token and each token is accepted once, so with them you can send only one enquiry every 15 minutes. Real keys do not have this limit.
+To try the form locally, put the variables below in `.env.local`, which is never committed. Use a real Turnstile widget with `localhost` added to its hostnames, and add your local address, such as `http://localhost:5173`, to `ALLOWED_ORIGINS`.
 
-The build stops with a plain-English list if the config has a mistake: not exactly 5 pages, an unknown mode, missing alt text, a missing image, poor colour contrast, or demo text left in when `isDemo` is `false`.
+**Cloudflare's test keys cannot send an enquiry.** The server only accepts a Turnstile token issued on one of the `ALLOWED_ORIGINS` hosts for the `enquiry` action. The [test keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/) return a fixed hostname, `example.com`, and may leave out the action, so they are refused. There is deliberately no setting to switch this off. For automated end-to-end tests, fake Cloudflare's `siteverify` reply, as `tests/endpoints.test.ts` does.
+
+The build stops with a plain-English list if the config has a mistake: not exactly 5 pages, an unknown mode, missing alt text, a missing image, poor colour contrast, demo text left in when `isDemo` is `false`, or missing trading details on a live site.
 
 ## Environment variables
 
@@ -143,18 +165,26 @@ Use **Create new user**, not **Invite**. An invitation needs a page for choosing
 
 ### Deleting old enquiries
 
-The privacy notice promises to delete enquiries after `privacy.retentionMonths`. Nothing does this automatically, and clients cannot delete enquiries in `/admin`. Kindsite needs to run this regularly for each client, using their number of months:
+The privacy notice promises to delete enquiries after `privacy.retentionMonths`, which is 12 by default. Nothing does this automatically, and clients cannot delete enquiries in `/admin`.
+
+**Kindsite runs this every month for each database client on Care, and logs each run.** Change `12` if the client's notice gives a different number:
 
 ```sql
 delete from public.enquiries where created_at < now() - interval '12 months';
 ```
+
+The log is in [SPINUP-CHECKLIST.md](SPINUP-CHECKLIST.md#monthly-care-checklist).
+
+- **This clears Supabase only.** The client must also delete old enquiry alert emails and any CSV exports from their own inbox and devices.
+- **If a client leaves Care**, deleting old enquiries becomes their responsibility.
+- **Supabase backups are unverified.** Deleted enquiries may stay in backups for a while, and we have not confirmed how long.
 
 ## Email-form mode: deploying the endpoint
 
 The endpoint is `functions/api/enquiry.ts`. It stores nothing. Each email ends with a privacy notice record holding the four acknowledgement fields, set by the server.
 
 - **Saul Goodbread should confirm the email-only privacy notice wording before `email-form` is used on a live client.**
-- **The client must keep these emails for as long as their privacy notice says enquiries are kept**, then delete them. The inbox holds the only record.
+- **Keeping and deleting these emails is entirely the client's job.** The inbox holds the only record. They must keep each email for as long as their privacy notice says, then delete it and any copies within that time. Kindsite cannot do this for them.
 
 **On Cloudflare Pages:** build command `npm run build`, output folder `dist`. Cloudflare publishes the endpoint at `/api/enquiry` by itself. Add the server secrets under **Settings**, then **Variables and Secrets**, and set `VITE_EMAIL_FORM_ENDPOINT=/api/enquiry`.
 
@@ -167,7 +197,9 @@ npx wrangler secret put TURNSTILE_SECRET_KEY --name CLIENT-enquiry
 
 Repeat the second command for each server secret, then set `VITE_EMAIL_FORM_ENDPOINT` to the Worker's full `https://` address and rebuild.
 
-**Rate limiting here is best effort.** Each running copy of the Worker keeps its own count in memory and forgets it when it stops. For a firm limit, add a Cloudflare rate limiting rule for `POST` requests to the endpoint, such as 5 a minute from one IP address. What you can set depends on the Cloudflare plan.
+**A Cloudflare WAF rate limiting rule on `POST /api/enquiry` is mandatory for every `email-form` client.** The limits in the code (5 per visitor every 10 minutes, each token once, 60 an hour for the site) are best effort. Each running copy of the Worker keeps its own count in memory and forgets it when it restarts. Without the rule, only Turnstile limits how many emails can be sent.
+
+Create the rule in Cloudflare under the client's domain, for `POST` requests to the endpoint, such as 5 a minute from one IP address. What you can set depends on the Cloudflare plan. Test it, then record its name, limit and test result in the [mandatory go-live checks](SPINUP-CHECKLIST.md#mandatory-go-live-checks). WAF rules only work on a domain that Cloudflare manages for the client, so use an address on that domain for the endpoint. Cloudflare's own `*.pages.dev` and `*.workers.dev` addresses are not covered by the rule: switch off `workers.dev` for a standalone Worker, and redirect the `*.pages.dev` address to the client's domain.
 
 On Cloudflare Pages the endpoint is also published in the other two modes. Its secrets are not set there, so it refuses every request.
 
@@ -179,7 +211,13 @@ Some hosts, possibly including Lovable, send every address to the home page file
 
 ## Security headers
 
-`public/_headers` works on Cloudflare Pages and Netlify. **Jack must check which host applies it.** Lovable hosting may ignore the file. If so, add the same headers in front of the site, for example with a Cloudflare response header rule on the client's domain. Copy them from `dist/_headers` after a build and confirm them on the live site.
+`public/_headers` works on Cloudflare Pages and Netlify. **Jack must check which host applies it.** Lovable hosting may ignore the file. If so, add the same headers with a Cloudflare Response Header Transform Rule on the client's domain, copied from `dist/_headers` after a build.
+
+**Checking the live headers is mandatory for every client, in every mode.** Compare them with `dist/_headers` and record the result:
+
+```sh
+curl -sI https://CLIENT-DOMAIN/
+```
 
 Every mode sends these:
 
@@ -205,8 +243,12 @@ Turnstile is `https://challenges.cloudflare.com`. The map provider is added to `
 
 `features.map` is off by default. When it is on, visitors see a "Show map" button and nothing loads from the map company until they press it. **A map embed is a third-party service, so Saul should confirm the privacy notice wording before a client site turns it on.**
 
+The approved wording covers OpenStreetMap only. A live build stops if `map.provider` is anything else. Google Maps would need new wording from Saul that names Google LLC and covers the transfer to the US.
+
 ## Privacy
 
+- Much of the privacy notice, the footer trading line and the map text is Saul's exact wording. Ask him before changing any of it.
+- The notice names Mise-OS Limited (Kindsite) for hosting and support, and Resend for enquiry emails. Set `privacy.providers.hostingPlatform` once the platform is known.
 - No tracking, analytics or advertising scripts, and no cookies set by the site.
 - No font services. Text uses the visitor's own system fonts.
 - Nothing is stored on the visitor's device, except the sign-in session at `/admin`.

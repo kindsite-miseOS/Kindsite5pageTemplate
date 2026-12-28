@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { csvCell, enquiriesToCsv } from '../src/admin/csv.ts'
 import { type Enquiry, filterEnquiries } from '../src/admin/enquiries.ts'
 
@@ -23,6 +23,29 @@ const enquiry: Enquiry = {
 it.each(['=1+1', '+1', '-1', '@SUM(A1)', '\t=1', '\r=1'])('stops %j running as a formula', (value) => {
   expect(csvCell(value)).toBe(`"'${value}"`)
 })
+
+const INVISIBLE = {
+  'U+200B': '\u200B',
+  'U+200C': '\u200C',
+  'U+200D': '\u200D',
+  'U+2060': '\u2060',
+  'U+FEFF': '\uFEFF',
+  'a control character': '\u0001',
+  'a non-breaking space': '\u00A0',
+  'mixed spaces': ' \u00A0\u200B \t\u3000',
+}
+describe.each(Object.entries(INVISIBLE))('with %s in front', (_name, prefix) => {
+  it.each(['=', '+', '-', '@'])('still stops %s, and keeps the original text', (trigger) => {
+    expect(csvCell(`${prefix}${trigger}1+1`)).toBe(`"'${prefix}${trigger}1+1"`)
+  })
+})
+
+it.each(['\u200BHello', '\uFEFFSam = Samantha', '\u2060\u200D5 - 1', ' \u00A0Hi @ all'])(
+  'leaves ordinary text with invisible characters alone: %j',
+  (value) => {
+    expect(csvCell(value)).toBe(`"${value}"`)
+  },
+)
 
 it('leaves ordinary text alone and escapes quotes', () => {
   expect(csvCell('5 - 1 = 4')).toBe('"5 - 1 = 4"')

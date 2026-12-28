@@ -1,11 +1,13 @@
 /**
  * Browser settings for the current mode. All are safe to expose; there are no
- * secrets here. Anything missing becomes an empty string, never an error, and
- * the Supabase settings are not read at all in static mode.
+ * secrets here. Anything missing becomes an empty string, never an error.
+ *
+ * __DATABASE_MODE__ is fixed at build time, so static builds never contain the
+ * Supabase settings, even if they are set where the site is built.
  */
-import { isDatabaseMode, isEmailFormMode, showsEnquiryForm } from '../config/siteMode.ts'
+import { isEmailFormMode, showsEnquiryForm } from '../config/siteMode.ts'
 
-export const supabaseSettings = isDatabaseMode
+export const supabaseSettings = __DATABASE_MODE__
   ? {
       url: (import.meta.env.VITE_SUPABASE_URL ?? '').replace(/\/+$/, ''),
       anonKey: import.meta.env.VITE_SUPABASE_ANON_KEY ?? '',
@@ -18,7 +20,7 @@ export const turnstileSiteKey = showsEnquiryForm ? (import.meta.env.VITE_TURNSTI
 export const formEndpoint = getFormEndpoint()
 
 function getFormEndpoint(): string {
-  if (isDatabaseMode) {
+  if (__DATABASE_MODE__) {
     const { url, anonKey } = supabaseSettings
     return url && anonKey ? `${url}/functions/v1/submit-enquiry` : ''
   }

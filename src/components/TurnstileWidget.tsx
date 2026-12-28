@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { TURNSTILE_ACTION } from '../../supabase/functions/_shared/enquiryRules.ts'
 import { loadTurnstile } from '../lib/turnstile.ts'
 
 interface Props {
@@ -22,7 +23,7 @@ export function TurnstileWidget({ siteKey, onToken, onUnavailable }: Props) {
         if (isCancelled || !container.current) return
         widgetId = turnstile.render(container.current, {
           sitekey: siteKey,
-          action: 'enquiry',
+          action: TURNSTILE_ACTION,
           size: 'flexible',
           theme: 'light',
           language: 'en-GB',

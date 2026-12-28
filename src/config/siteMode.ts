@@ -6,6 +6,9 @@
  *   database     (ignored)       yes    yes      the client's Supabase project
  *   static       email-form      yes    404      the client's email inbox only
  *   static       direct-only     no     404      nowhere: call, WhatsApp or email
+ *
+ * App.tsx and env.ts use the build-time constant __DATABASE_MODE__ instead of
+ * isDatabaseMode. It has the same value, but lets the bundler remove code.
  */
 import { siteConfig } from './siteConfig.ts'
 

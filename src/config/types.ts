@@ -11,6 +11,7 @@ export interface SiteImage {
 export type SiteMode = 'static' | 'database'
 /** How visitors get in touch on a site with no database. */
 export type ContactMode = 'direct-only' | 'email-form'
+export type BusinessType = 'limited-company' | 'sole-trader' | 'partnership'
 export type StylePreset = 'clean-modern' | 'warm-traditional' | 'bold-direct'
 export type PrimaryAction = 'call' | 'form' | 'whatsapp' | 'visit'
 export type Weekday =
@@ -157,6 +158,10 @@ export interface SiteConfig {
   brand: Brand
 
   businessName: string
+  businessType: BusinessType
+  registeredName: string
+  placeOfRegistration: string
+  proprietorName: string
   summary: string
   /** schema.org type, for example "Plumber", "Electrician", "HairSalon" or "LocalBusiness". */
   schemaType: string
@@ -203,7 +208,11 @@ export interface SiteConfig {
     version: string
     lastUpdated: string
     retentionMonths: number
-    providers: { websiteHost: string; emailDelivery: string }
+    providers: {
+      websiteHosting: string
+      hostingPlatform: '' | 'Cloudflare Pages' | 'Lovable'
+      emailDelivery: string
+    }
   }
 
   footer: {

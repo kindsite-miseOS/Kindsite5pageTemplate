@@ -8,6 +8,7 @@ import type { SiteConfig, SiteImage } from './types.ts'
 
 const RESERVED_SLUGS = ['/privacy', '/admin', '/404', '/index', '/images', '/assets']
 const WCAG_AA = 4.5
+const BUSINESS_TYPES = ['limited-company', 'sole-trader', 'partnership']
 
 type ColourName = keyof SiteConfig['brand']['colours']
 const CONTRAST_PAIRS: [text: ColourName, on: ColourName][] = [
@@ -156,7 +157,7 @@ export function validateSiteConfig(
     new Set(config.form.optionalTextFields).size === config.form.optionalTextFields.length,
     'form.optionalTextFields lists the same field twice.',
   )
-  for (const field of ['legalName', 'address', 'contactEmail', 'version', 'lastUpdated'] as const) {
+  for (const field of ['legalName', 'version', 'lastUpdated'] as const) {
     check(config.privacy[field].trim() !== '', `privacy.${field} is empty.`)
   }
   check(
@@ -164,16 +165,51 @@ export function validateSiteConfig(
     'privacy.retentionMonths must be a whole number of months.',
   )
 
+  // Details the law says must be on a live site (see src/lib/trading.ts)
+  if (!config.isDemo) {
+    const isFilled = (value: string | undefined) => Boolean(value?.trim())
+    const { businessType, privacy } = config
+    check(
+      BUSINESS_TYPES.includes(businessType),
+      `businessType is "${businessType ?? ''}". It must be 'limited-company', 'sole-trader' or 'partnership'.`,
+    )
+    if (businessType === 'limited-company') {
+      check(isFilled(config.registeredName), 'registeredName is empty. A limited company must show its full registered name.')
+      check(
+        isFilled(config.placeOfRegistration),
+        "placeOfRegistration is empty. A limited company must show where it is registered, such as 'England and Wales'.",
+      )
+      check(isFilled(privacy.companyNumber), 'privacy.companyNumber is empty. A limited company must show its company number.')
+    }
+    if (businessType === 'sole-trader') {
+      check(isFilled(config.proprietorName), "proprietorName is empty. A sole trader must show the owner's name.")
+    }
+    check(isFilled(config.businessName), 'businessName is empty. Every business must show its name.')
+    check(
+      isFilled(privacy.address),
+      businessType === 'limited-company'
+        ? 'privacy.address is empty. A limited company must show its registered office.'
+        : 'privacy.address is empty. Every business must show a postal address.',
+    )
+    check(isFilled(privacy.contactEmail), 'privacy.contactEmail is empty. Every business must show a contact email.')
+    check(isFilled(config.displayEmail), 'displayEmail is empty. Every business must show a contact email in the footer.')
+    check(
+      !config.features.map || config.map.provider === 'OpenStreetMap',
+      `The map is switched on with "${config.map.provider}". The privacy wording is only approved for OpenStreetMap, so any other provider needs Saul's sign-off.`,
+    )
+  }
+
   // Demo content must never reach a real client's site.
   if (!config.isDemo) {
     const everything = JSON.stringify(config)
-    const leftovers = ['Example Plumbing', 'example.co.uk', 'Exampleton', '01234 567890', 'SO00 0XX', 'Example review', 'demo-1']
+    const leftovers = ['Example Plumbing', 'example.co.uk', 'Exampleton', '01234 567890', 'SO00 0XX', 'Example review', '00000000']
     for (const text of leftovers) {
       check(!everything.includes(text), `isDemo is false, but the demo text "${text}" is still in the config.`)
     }
-    const { websiteHost, emailDelivery } = config.privacy.providers
+    check(!/^demo/i.test(config.privacy.version), `isDemo is false, but privacy.version is still "${config.privacy.version}".`)
+    const { websiteHosting, emailDelivery } = config.privacy.providers
     check(
-      ![websiteHost, ...(hasForm ? [emailDelivery] : [])].some((name) => /[[\]]/.test(name) || !name.trim()),
+      ![websiteHosting, ...(hasForm ? [emailDelivery] : [])].some((name) => /[[\]]/.test(name) || !name.trim()),
       'isDemo is false, but privacy.providers still has placeholders. Confirm the provider names with Saul.',
     )
   }

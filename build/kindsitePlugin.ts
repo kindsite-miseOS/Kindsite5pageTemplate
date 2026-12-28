@@ -80,6 +80,10 @@ export function kindsitePlugin(browserEnv: Record<string, string>): Plugin {
   return {
     name: 'kindsite',
 
+    // A build-time constant, so static builds leave out the admin code, the
+    // Supabase library and the Supabase settings instead of just hiding them.
+    config: () => ({ define: { __DATABASE_MODE__: JSON.stringify(isDatabaseMode) } }),
+
     configResolved(config) {
       root = config.root
       outDir = resolve(root, config.build.outDir)

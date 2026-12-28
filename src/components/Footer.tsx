@@ -1,8 +1,11 @@
 import { Link } from 'react-router'
 import { siteConfig } from '../config/siteConfig.ts'
 import { telHref } from '../lib/site.ts'
+import { footerAddress, tradingStatement } from '../lib/trading.ts'
 
 const currentYear = new Date().getFullYear()
+const statement = tradingStatement(siteConfig)
+const address = footerAddress(siteConfig)
 
 export function Footer() {
   const { businessName, summary, phone, displayEmail, pages, footer, features } = siteConfig
@@ -41,18 +44,28 @@ export function Footer() {
         </ul>
       </div>
       <div className="wrap">
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-2 border-t border-on-primary/25 py-6 text-sm">
-        <p>
-          © {currentYear} {footer.copyrightName}
-        </p>
-        <Link to="/privacy" className={`${linkClass} underline`}>
-          Privacy Notice
-        </Link>
-        {footer.showBuiltByKindsite && (
-          <a href="https://kindsite.mise-os.app" className={`${linkClass} sm:ml-auto`}>
-            Built by Kindsite
-          </a>
-        )}
+        <div className="border-t border-on-primary/25 py-6 text-sm">
+          <div className="mb-3 space-y-1">
+            {statement && <p>{statement}</p>}
+            {address && (
+              <p>
+                {businessName}, {address}
+              </p>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
+            <p>
+              © {currentYear} {footer.copyrightName}
+            </p>
+            <Link to="/privacy" className={`${linkClass} underline`}>
+              Privacy Notice
+            </Link>
+            {footer.showBuiltByKindsite && (
+              <a href="https://kindsite.mise-os.app" className={`${linkClass} sm:ml-auto`}>
+                Built by Kindsite
+              </a>
+            )}
+          </div>
         </div>
       </div>
     </footer>

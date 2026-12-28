@@ -18,7 +18,11 @@ export function MapEmbed() {
   }
   return (
     <div className="grid min-h-60 place-content-center justify-items-center gap-4 rounded-card bg-surface p-6 text-center">
-      <p>The map comes from {provider}, which will receive your IP address if you show it.</p>
+      {/* Saul's wording. Do not change it without asking him. */}
+      <p>
+        The map comes from {provider}, which will receive your IP address and may store information on your device if you
+        show it.
+      </p>
       <button type="button" className="button" onClick={() => setIsShown(true)}>
         Show map
       </button>
